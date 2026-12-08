@@ -1,14 +1,15 @@
 const express = require("express");
 const router = express.Router();
-const { GoogleGenAI } = require("@google/genai");
+const Groq = require("groq-sdk");
 
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY
+const groq = new Groq({
+    apiKey: process.env.GROQ_API_KEY
 });
 
 router.post("/chat", async (req, res) => {
     try {
         const message = req.body.message;
+
         if (!message) {
             return res.status(400).json({
                 success: false,
@@ -16,26 +17,32 @@ router.post("/chat", async (req, res) => {
             });
         }
 
-        const response = await ai.models.generateContent({
-            model: "gemini-2.0-flash",
-            contents: [
+        const completion = await groq.chat.completions.create({
+            model: "openai/gpt-oss-120b",
+            messages: [
                 {
                     role: "user",
-                    parts: [{ text: message }]
+                    content: message
                 }
             ]
         });
 
+        const reply =
+            completion.choices[0].message.content;
+
         res.json({
             success: true,
-            reply: response.text
+            reply: reply
         });
 
     } catch (err) {
+        console.error("Groq API Error:", err.message);
+
         res.status(500).json({
             success: false,
             error: err.message
         });
     }
 });
+
 module.exports = router;
