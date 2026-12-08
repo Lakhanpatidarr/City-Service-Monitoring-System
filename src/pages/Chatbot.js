@@ -14,7 +14,7 @@ export default function Chatbot() {
         setInput("");
         setLoading(true);
         try {
-            const res = await fetch("http://localhost:4000/api/v1/chatbot/chat", {
+            const res = await fetch(`${process.env.REACT_APP_API_URL}/api/v1/chatbot/chat`, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ message: input })
